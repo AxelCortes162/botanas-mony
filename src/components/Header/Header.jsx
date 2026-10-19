@@ -65,6 +65,12 @@ const Header = ({ isStoreOpen, isOnline, scheduleLabel }) => (
           </span>
         )}
       </div>
+
+      {!isStoreOpen && (
+        <p className="mx-auto mt-2.5 max-w-xs text-sm font-semibold leading-snug text-white/90">
+          Puedes ver el menú y antojarte; los pedidos se abren en cuanto encendamos el puesto.
+        </p>
+      )}
     </div>
   </header>
 )

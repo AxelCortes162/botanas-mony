@@ -67,10 +67,10 @@ const CartModal = ({ onClose, onContinue }) => {
           {items.map((item) => (
             <li
               key={item.lineId}
-              className="rounded-2xl border border-line bg-white p-3 shadow-soft"
+              className="rounded-2xl border border-line bg-white p-3"
             >
               <div className="flex gap-3">
-                <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-linear-to-br from-brand-100 to-brand-200">
+                <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-brand-100">
                   {item.image ? (
                     <img src={item.image} alt="" className="size-full object-cover" />
                   ) : (

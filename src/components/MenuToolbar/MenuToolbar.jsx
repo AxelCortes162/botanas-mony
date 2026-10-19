@@ -30,7 +30,7 @@ const MenuToolbar = ({ query, onQueryChange, categories, activeCategory, onCateg
     </div>
 
     {categories.length > 1 && (
-      <div className="scrollbar-slim -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
+      <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
         {['Todo', ...categories].map((category) => {
           const isActive = activeCategory === category
           return (
@@ -42,7 +42,7 @@ const MenuToolbar = ({ query, onQueryChange, categories, activeCategory, onCateg
               className={cn(
                 'no-tap-highlight shrink-0 rounded-full border-2 px-4 py-1.5 text-sm font-extrabold transition active:scale-95',
                 isActive
-                  ? 'border-brand-600 bg-brand-600 text-white shadow-glow'
+                  ? 'border-brand-700 bg-brand-700 text-white'
                   : 'border-line bg-white text-ink-soft hover:border-brand-300 hover:text-brand-700',
               )}
             >

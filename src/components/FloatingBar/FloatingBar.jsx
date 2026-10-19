@@ -17,7 +17,7 @@ const FloatingBar = ({ isStoreOpen, onOpenTransfer, onOpenCart }) => {
           type="button"
           onClick={onOpenTransfer}
           className={cn(
-            'no-tap-highlight flex items-center justify-center gap-2 rounded-full px-5 py-3.5 font-extrabold shadow-lift transition hover:-translate-y-0.5 active:scale-95',
+            'no-tap-highlight flex items-center justify-center gap-2 rounded-full px-5 py-3.5 font-extrabold shadow-lift transition active:scale-95',
             isStoreOpen ? 'bg-white text-ink' : 'flex-1 bg-white text-ink',
           )}
         >
@@ -32,11 +32,11 @@ const FloatingBar = ({ isStoreOpen, onOpenTransfer, onOpenCart }) => {
             type="button"
             onClick={onOpenCart}
             aria-label={`Ver carrito, ${count} productos`}
-            className="no-tap-highlight relative flex flex-1 items-center justify-center gap-2 rounded-full bg-linear-to-r from-brand-500 to-brand-600 px-5 py-3.5 font-extrabold text-white shadow-glow transition hover:-translate-y-0.5 active:scale-95"
+            className="no-tap-highlight relative flex flex-1 items-center justify-center gap-2 rounded-full bg-brand-700 px-5 py-3.5 font-extrabold text-white shadow-lift transition hover:bg-brand-800 active:scale-95"
           >
             <span className="text-lg">🛒</span>
             <span className="text-sm">
-              {isEmpty ? 'Tu carrito' : `Ver pedido · ${money(subtotal)}`}
+              {isEmpty ? 'Tu carrito' : `Ver pedido ${money(subtotal)}`}
             </span>
 
             {count > 0 && (

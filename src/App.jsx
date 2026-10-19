@@ -153,7 +153,7 @@ function App() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-lg flex-col bg-cream-deep shadow-soft">
+    <div className="relative mx-auto flex min-h-dvh max-w-lg flex-col bg-cream-deep shadow-soft">
       <Header
         isStoreOpen={store.isStoreOpen}
         isOnline={store.isOnline}
@@ -165,20 +165,10 @@ function App() {
         onClick={() => setModal('admin')}
         title="Administración"
         aria-label="Abrir panel de administración"
-        className="fixed right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-50 grid size-9 place-items-center rounded-full bg-white/20 text-base text-white backdrop-blur transition hover:bg-white/35 active:scale-90"
+        className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-50 grid size-9 place-items-center rounded-full bg-white/20 text-base text-white backdrop-blur transition hover:bg-white/35 active:scale-90"
       >
         ⚙️
       </button>
-
-      {!store.isStoreOpen && (
-        <div className="mx-4 mt-4 rounded-2xl bg-linear-to-br from-chili-500 to-chili-600 p-5 text-center text-white shadow-lift">
-          <span className="text-3xl">😴</span>
-          <p className="mt-1 font-display text-lg font-extrabold">{store.scheduleLabel}</p>
-          <p className="text-sm text-white/85">
-            Puedes ver el menú y antojarte; los pedidos se abren en cuanto encendamos el puesto.
-          </p>
-        </div>
-      )}
 
       <InstallCard />
 
