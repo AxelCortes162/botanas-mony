@@ -28,7 +28,24 @@
       "ingredients": {
         ".read": true,
         ".write": "auth != null"
+      },
+
+      "loyalty": {
+        ".read": true,
+        ".write": "auth != null",
+        "meta": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 50" },
+        "premio": { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "$other": { ".validate": false }
       }
+    },
+
+    "loyalty": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+
+    "loyaltyPublic": {
+      "$cardId": { ".read": true }
     }
   }
 }

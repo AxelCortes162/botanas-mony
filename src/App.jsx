@@ -1,5 +1,5 @@
 // src/App.jsx
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import Header from './components/Header/Header'
 import MenuToolbar from './components/MenuToolbar/MenuToolbar'
@@ -10,7 +10,6 @@ import CartModal from './components/CartModal/CartModal'
 import DeliveryModal from './components/DeliveryModal/DeliveryModal'
 import TransferModal from './components/TransferModal/TransferModal'
 import AdminModal from './components/AdminModal/AdminModal'
-import PointsScreen from './components/PointsScreen/PointsScreen'
 import InstallCard from './components/PwaPrompts/InstallCard'
 
 import { useStore } from './context/StoreContext'
@@ -29,22 +28,6 @@ function App() {
   const [category, setCategory] = useState('Todo')
   const [activeProduct, setActiveProduct] = useState(null)
   const [modal, setModal] = useState(null) // 'cart' | 'delivery' | 'transfer' | 'admin'
-
-  // "Mis puntos" va por el hash y no por `modal`: los avisos abren la app
-  // directo en /#puntos, y se puede abrir encima de los datos de entrega.
-  const [showPoints, setShowPoints] = useState(() => window.location.hash === '#puntos')
-
-  useEffect(() => {
-    const sync = () => setShowPoints(window.location.hash === '#puntos')
-    window.addEventListener('hashchange', sync)
-    return () => window.removeEventListener('hashchange', sync)
-  }, [])
-
-  const closePoints = () => {
-    // replaceState no dispara hashchange: se cierra a mano
-    window.history.replaceState(null, '', window.location.pathname + window.location.search)
-    setShowPoints(false)
-  }
 
   const visibleProducts = useMemo(() => {
     const needle = normalize(query.trim())
@@ -129,13 +112,7 @@ function App() {
 
     setModal(null)
     cart.clear()
-    toast(
-      delivery.phone
-        ? '¡Pedido enviado! Al pagar, manda tu comprobante con 💳. Cuando Mony confirme tu pago te llegan tus puntos 🎁'
-        : '¡Pedido enviado! Al pagar, manda tu comprobante con 💳',
-      'success',
-      delivery.phone ? 7000 : 5000,
-    )
+    toast('¡Pedido enviado! Al pagar, manda tu comprobante con 💳', 'success', 5000)
   }
 
   /* -------------------------------- Carga --------------------------------- */
@@ -238,7 +215,6 @@ function App() {
           config={store.todayDelivery}
           subtotal={cart.subtotal}
           now={store.clock}
-          pointsOpen={showPoints}
           onClose={() => setModal('cart')}
           onConfirm={handleSendOrder}
         />
@@ -249,9 +225,6 @@ function App() {
       )}
 
       {modal === 'admin' && <AdminModal onClose={() => setModal(null)} />}
-
-      {/* Al final para quedar encima si se abre desde los datos de entrega */}
-      {showPoints && <PointsScreen onClose={closePoints} />}
     </div>
   )
 }

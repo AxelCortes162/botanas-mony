@@ -53,10 +53,10 @@ const Header = ({ isStoreOpen, isOnline, scheduleLabel }) => (
         </span>
 
         <a
-          href="#puntos"
+          href="/tarjeta"
           className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-extrabold text-brand-700 transition hover:bg-white active:scale-95"
         >
-          🎁 Mis puntos
+          🎟️ Mi tarjeta
         </a>
 
         {!isOnline && (

@@ -1,5 +1,5 @@
 // src/lib/schedule.js
-import { prettyTime } from './format'
+import { prettyTime } from './format.js'
 
 export const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6]
 

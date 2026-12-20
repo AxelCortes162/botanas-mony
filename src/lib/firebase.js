@@ -1,11 +1,12 @@
 // src/lib/firebase.js
 import { initializeApp } from 'firebase/app'
-import { getDatabase, ref, set, onValue } from 'firebase/database'
+import { getDatabase, ref, set, onValue, connectDatabaseEmulator } from 'firebase/database'
 import {
   getAuth,
   signInWithEmailAndPassword,
   signOut as fbSignOut,
   onAuthStateChanged as fbOnAuthStateChanged,
+  connectAuthEmulator,
 } from 'firebase/auth'
 
 // La config de Firebase es pública por diseño: la seguridad real vive en
@@ -24,13 +25,21 @@ const firebaseConfig = {
   appId: env.VITE_FIREBASE_APP_ID ?? '1:972334705995:web:a956c8a11ad2dd2d960cce',
 }
 
+// VITE_EMULATORS=1 en .env.local para probar contra `npm run emulators`
+const useEmulators = Boolean(env.VITE_EMULATORS)
+
+let app = null
 let database = null
 let auth = null
 
 try {
-  const app = initializeApp(firebaseConfig)
+  app = initializeApp(firebaseConfig)
   database = getDatabase(app)
   auth = getAuth(app)
+  if (useEmulators) {
+    connectDatabaseEmulator(database, '127.0.0.1', 9000)
+    connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+  }
 } catch (error) {
   console.warn('[Firebase] No se pudo inicializar:', error)
 }
@@ -42,6 +51,7 @@ const PATHS = {
   products: 'store/products',
   delivery: 'store/delivery',
   ingredients: 'store/ingredients',
+  loyalty: 'store/loyalty',
 }
 
 /** Escribe en la base y devuelve una promesa que nunca revienta la UI. */
@@ -143,6 +153,57 @@ export const listenToConnection = (callback) => {
   } catch {
     callback(false)
     return () => {}
+  }
+}
+
+/* -------------------------------- Sellos --------------------------------- */
+
+export const saveLoyaltyConfig = (config) => safeSet(PATHS.loyalty, config)
+
+export const listenToLoyaltyConfig = (callback) => safeListen(PATHS.loyalty, callback)
+
+export const listenToPublicCard = (cardId, callback) => safeListen(`loyaltyPublic/${cardId}`, callback)
+
+/** Solo admin. Las claves son aleatorias, pero se filtran los null por si acaso. */
+export const listenToCards = (callback) =>
+  safeListen('loyalty/cards', (data) =>
+    callback(
+      Object.entries(data ?? {})
+        .filter(([, card]) => card && typeof card === 'object')
+        .map(([id, card]) => ({ id, ...card })),
+    ),
+  )
+
+export const listenToStampLog = (fecha, callback) =>
+  safeListen(`loyalty/log/${fecha}`, (data) =>
+    callback(
+      Object.entries(data ?? {})
+        .filter(([, entry]) => entry && typeof entry === 'object')
+        .map(([id, entry]) => ({ id, ...entry }))
+        .sort((a, b) => b.hora.localeCompare(a.hora)),
+    ),
+  )
+
+// Las funciones se cargan hasta que se usan: el menú no las necesita.
+let functionsPromise = null
+
+/** Llama una Cloud Function. Los errores traen un mensaje listo para mostrar. */
+export const callFunction = async (name, data) => {
+  if (!app) throw new Error('Sin conexión con el servidor')
+  functionsPromise ??= import('firebase/functions').then((mod) => {
+    const functions = mod.getFunctions(app)
+    if (useEmulators) mod.connectFunctionsEmulator(functions, '127.0.0.1', 5001)
+    return { functions, httpsCallable: mod.httpsCallable }
+  })
+  const { functions, httpsCallable } = await functionsPromise
+  try {
+    return (await httpsCallable(functions, name)(data)).data
+  } catch (error) {
+    const offline = ['functions/internal', 'functions/unavailable', 'functions/deadline-exceeded']
+    throw Object.assign(
+      new Error(offline.includes(error.code) ? 'No se pudo conectar. Revisa tu internet e intenta de nuevo.' : error.message),
+      { code: error.code },
+    )
   }
 }
 

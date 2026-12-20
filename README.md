@@ -173,3 +173,62 @@ sin pasar por Firebase ni por ningún servidor.
 
 Por eso el botón 💳 sigue visible aunque la tienda esté cerrada — el pago casi
 siempre ocurre un rato después del pedido.
+
+---
+
+## 🎟️ Tarjeta de sellos
+
+El QR (`public/qr-sello.svg`, se regenera con `node scripts/qr-sello.mjs`) y la
+etiqueta NFC del puesto llevan a **/sello**: la primera vez el cliente deja su
+nombre y celular; después cada visita suma un sello. **/tarjeta** solo muestra
+la tarjeta (botón "Mi tarjeta" del menú).
+
+Todo se valida en las Cloud Functions de `functions/` (`crearTarjeta`,
+`agregarSello`, `ajustarTarjeta`): 1 sello por día (hora de Ciudad de México),
+solo con la tienda abierta según el mismo horario de la app, y un teléfono =
+una tarjeta. Mony busca clientes, borra sellos y canjea premios en la pestaña
+**Lealtad** del panel; ahí también se configuran los sellos y el premio.
+
+```bash
+npm run test:sellos     # pruebas con los emuladores (necesita Java 21)
+npm run emulators       # emuladores para probar a mano…
+npm run dev:emulators   # …y la app apuntando a ellos
+```
+
+### Google Wallet
+
+En `/tarjeta` (fuera de iPhone) sale **Agregar a Google Wallet**. El pase
+muestra los sellos y se actualiza solo cada vez que se agrega, borra o canjea
+un sello. Se configura una vez:
+
+1. **Google Cloud Console → APIs y servicios → Biblioteca:** activa *Google
+   Wallet API* en el proyecto `botanas-mony-ca4d0`.
+2. **IAM y administración → Cuentas de servicio → Crear:** nombre
+   `wallet-sellos`, sin roles. Entra a ella → **Claves → Agregar clave → JSON**
+   y guarda el archivo (no lo subas al repositorio).
+3. **[pay.google.com/business/console](https://pay.google.com/business/console)
+   → Google Wallet API:** crea la cuenta de emisor como *Botanas Mony* y copia
+   el **Issuer ID**.
+4. En esa misma consola, **Usuarios → Invitar:** el correo de la cuenta de
+   servicio (`wallet-sellos@botanas-mony-ca4d0.iam.gserviceaccount.com`) con
+   acceso **Desarrollador**.
+5. Crea `functions/.env` con el Issuer ID:
+   ```
+   WALLET_ISSUER_ID=3388000000000000000
+   ```
+6. Sube la llave como secreto y borra el archivo:
+   ```bash
+   firebase functions:secrets:set WALLET_SA_KEY --data-file ruta/a/la-llave.json
+   ```
+7. Despliega (abajo). Mientras Google no apruebe la cuenta, solo pueden guardar
+   el pase las cuentas que agregues como usuarios de prueba en la consola. Para
+   abrirlo a todos: **Google Wallet API → Solicitar acceso de publicación**.
+
+Sin estos pasos la tarjeta funciona igual; el botón solo avisa que Wallet
+todavía no está listo.
+
+Para publicarlo (requiere el plan Blaze):
+
+```bash
+firebase deploy --only functions,database
+```

@@ -3,29 +3,11 @@ import { money, prettyTime } from './format'
 
 const RULE = '━━━━━━━━━━━━━━━━━━'
 
-export const POINTS_URL = 'https://tocaaqui.app/c/mony'
-
 /** 10 dígitos o '' si no se puede. Acepta espacios, guiones y +52 / 52 al inicio. */
 export const normalizePhone = (value) => {
   const digits = String(value ?? '').replace(/\D/g, '')
   const local = digits.length > 10 && digits.startsWith('52') ? digits.slice(-10) : digits
   return local.length === 10 ? local : ''
-}
-
-/**
- * Enlace que Mony toca cuando ya cobró: tocaaqui lo lee tal cual. Va después
- * del # para que el teléfono y el código no viajen a ningún servidor.
- */
-export const pointsCashierUrl = ({ phone, finalTotal, deliveryCost, reward, rewardCode, orderId }) => {
-  const params = new URLSearchParams({ tel: phone, total: String(finalTotal) })
-  // El envío no da puntos: tocaaqui lo resta del total antes de calcularlos
-  if (deliveryCost > 0) params.set('envio', String(deliveryCost))
-  if (reward) {
-    params.set('premio', String(reward.id))
-    params.set('codigo', rewardCode)
-  }
-  params.set('pedido', orderId)
-  return `${POINTS_URL}/caja#${params}`
 }
 
 /**
@@ -66,12 +48,6 @@ export const buildOrderMessage = ({ items, subtotal, delivery, payment }) => {
     lines.push('')
   })
 
-  // Va con los productos: es algo más que Mony tiene que preparar
-  if (delivery?.reward) {
-    const { nombre, puntos } = delivery.reward
-    lines.push(`🎁 *PREMIO GRATIS: ${nombre}* (${puntos} puntos)`, '')
-  }
-
   lines.push(RULE)
 
   if (delivery) {
@@ -81,7 +57,6 @@ export const buildOrderMessage = ({ items, subtotal, delivery, payment }) => {
     lines.push(
       `🕐 *Horario:* ${delivery.time === 'asap' ? 'Lo antes posible' : prettyTime(delivery.time)}`,
     )
-    if (delivery.phone) lines.push(`📱 *Teléfono:* ${delivery.phone}`)
     lines.push('')
     lines.push(`Subtotal: ${money(subtotal)}`)
     if (delivery.deliveryCost > 0) lines.push(`Envío: ${money(delivery.deliveryCost)}`)
@@ -93,10 +68,6 @@ export const buildOrderMessage = ({ items, subtotal, delivery, payment }) => {
   lines.push(RULE, '')
   lines.push(`✅ Pago por transferencia a ${payment?.banco ?? 'la cuenta del negocio'}.`)
   lines.push('Enseguida envío mi comprobante 📸')
-
-  if (delivery?.phone) {
-    lines.push('', '🎁 *Para Mony, cuando ya esté pagado:*', pointsCashierUrl(delivery))
-  }
 
   return lines.join('\n')
 }
