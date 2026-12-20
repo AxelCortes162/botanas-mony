@@ -110,9 +110,10 @@ function App() {
       method: delivery.method,
     })
 
-    setModal(null)
+    // Lo siguiente es pagar: los datos de transferencia quedan abiertos al volver
+    setModal('transfer')
     cart.clear()
-    toast('¡Pedido enviado! Al pagar, manda tu comprobante con 💳', 'success', 5000)
+    toast('¡Pedido enviado! Aquí están los datos para transferir 💳', 'success', 5000)
   }
 
   /* -------------------------------- Carga --------------------------------- */

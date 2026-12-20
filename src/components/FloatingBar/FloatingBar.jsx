@@ -22,9 +22,8 @@ const FloatingBar = ({ isStoreOpen, onOpenTransfer, onOpenCart }) => {
           )}
         >
           <span className="text-lg">💳</span>
-          <span className={cn('text-sm', isStoreOpen ? 'hidden sm:inline' : 'inline')}>
-            {isStoreOpen ? 'Transferencia' : 'Pagar o mandar comprobante'}
-          </span>
+          {/* Con texto también en el celular: solo el 💳 no se entendía */}
+          <span className="text-sm">{isStoreOpen ? 'Pagar' : 'Pagar o mandar comprobante'}</span>
         </button>
 
         {isStoreOpen && (
